@@ -1,0 +1,1 @@
+{"name":"serenitypath-api","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"wrangler dev","deploy":"wrangler deploy"},"dependencies":{"@hono/cors":"^0.7.0","@hono/jwt":"^1.0.0","bcryptjs":"^2.4.3","hono":"^4.6.12","mongodb":"^6.12.0"},"devDependencies":{"wrangler":"^3.99.0"}}
