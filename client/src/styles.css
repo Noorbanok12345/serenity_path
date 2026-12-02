@@ -19,3 +19,10 @@
 .ai-reset{margin-top:10px;background:#fff}
 .ai .disclaimer{margin-top:12px}
 @media(max-width:640px){.ai-compose{grid-template-columns:1fr}.ai-compose .btn{width:100%}.ai-conversation{max-height:320px}}
+
+/* AI recovery progress analysis */
+.ai-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ai-summary>div{padding:13px;border-radius:10px;background:#f6f6fb}
+.ai-summary small{display:block;color:#9299a5;font-size:10px}
+.ai-summary strong{display:block;color:#656ba2;font:700 22px Manrope;margin-top:6px}
+.ai button:disabled{opacity:.55;cursor:not-allowed}
