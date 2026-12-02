@@ -23,13 +23,13 @@ app.post("/api/ai/generate",async c=>{
   try{
     const body=await c.req.json();
     const text=String(body.text||"").trim();
-    const history=Array.isArray(body.history)?body.history.slice(-8):[];
-    if(text.length<5||text.length>1000)return c.json({error:"Please enter a question between 5 and 1,000 characters."},400);
-    if(!c.env.AI)return c.json({error:"Workers AI binding is not configured. Add the AI binding in Cloudflare and redeploy."},503);
-    const system="You are SerenityPath Recovery Guide, a kind educational companion for people tracking rehabilitation and recovery. Use very simple, plain English and short paragraphs. Explain rehabilitation terms, general recovery concepts, the value of consistent routines, and supportive motivation. Be empathetic, never shame the user, and invite follow-up questions. Do not diagnose, assess symptoms, prescribe treatment, recommend medicines, set exercise plans, or tell users to start, stop, or change activities. Never override a clinician or physiotherapist. If asked for a personal exercise or treatment plan, explain that their care team must create it. For pain, new or worsening symptoms, injury, or concerning changes, direct them to their clinician. For immediate danger or severe symptoms, tell them to contact local emergency services now. This is educational support, not medical care. Avoid claiming certainty when uncertain.";
-    const messages=[{role:"system",content:system},...history.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map(m=>({role:m.role,content:m.content.slice(0,1200)})),{role:"user",content:text}];
-    const out=await c.env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages,max_tokens:500,temperature:0.45});
-    return c.json({guidance:String(out?.response||"I could not prepare an explanation just now. Please try again.")});
+    const records=Array.isArray(body.records)?body.records.slice(0,30):[];
+    if(text.length<5||text.length>1000)return c.json({error:"Please enter a request between 5 and 1,000 characters."},400);
+    if(!c.env.AI)return c.json({error:"Workers AI binding is not configured. Configure the AI binding in Cloudflare and redeploy."},503);
+    const system="You are the AI assistant inside SerenityPath, a rehabilitation routine tracking application. Use simple, supportive English. When given user-provided recovery check-in records, summarize only patterns actually visible in those records, such as recorded activity frequency, minutes, mood labels, and completion status. Celebrate effort without judgment. Clearly explain that the records are limited and cannot measure medical recovery. Offer general habit and motivation suggestions only. Do not diagnose, predict clinical outcomes, prescribe medicines, create exercise or treatment plans, or recommend changing clinician instructions. Do not infer health conditions from mood or activity. If the user reports worsening symptoms or pain, advise contacting their clinician; for immediate danger or severe symptoms, contact local emergency services. AI-generated insights may be inaccurate and are not medical advice.";
+    const messages=[{role:"system",content:system},{role:"user",content:JSON.stringify({request:text,checkIns:records})}];
+    const out=await c.env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages,max_tokens:600,temperature:0.35});
+    return c.json({guidance:String(out?.response||"I could not prepare your progress insight right now.")});
   }catch{return c.json({error:"AI could not respond currently. Please try again shortly."},500)}
 });
 app.notFound(c=>c.json({error:"Route not found"},404));app.onError((e,c)=>c.json({error:"Server error"},500));export default app;
